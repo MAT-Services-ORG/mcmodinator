@@ -6,9 +6,9 @@ shopt -s nullglob
 echo "MAT Modinator $ver TUI for Linux BASH"
 echo
 
-modinator_files=(mcmodinator-cli*.appimage)
+modinator_files=(mcmodinator-cli*)
 if ((${#modinator_files[@]} == 0)); then
-    echo "[ERROR] MCModinaotr (mcmodinator-cli*.appimage) not found in current folder."
+    echo "[ERROR] MCModinaotr (mcmodinator-cli*) not found in current folder."
     read -r -p "Press Enter to continue..."
     exit 1
 fi

@@ -58,15 +58,6 @@ pub struct ModInfo {
 	dependency: serde_json::Value
 }
 
-struct ErrorLabel;
-impl std::fmt::Display for ErrorLabel {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", "[ERROR]".red())
-    }
-}
-
-const PERROR: ErrorLabel = ErrorLabel; // TODO: Do PERROR like for the debugs ?
-
 fn add_folder_to_zip(
 	zip: &mut ZipWriter<File>,
 	folder_path: &Path,
