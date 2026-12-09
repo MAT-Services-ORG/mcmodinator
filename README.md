@@ -2,7 +2,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="art/header-dark.png">
   <img alt="MCModinator CLI" src="art/header-light.png">
 </picture>
-
+<!-- TODO: Showcasing fast usage and experience of the modinator right after the presnetation. This section could be named "demonstration". -->
 # Description
 The Modinator is a tool created to create Minecraft Mods using [data](https://datapack.wiki/) and [ressource](https://minecraft.wiki/w/Resource_pack) packs, alied with [KubeLoader](https://github.com/WhiseNT/kubeloader) technologies.
 It's a CLI tool that uses common mods architectures to create "universal" mods.
