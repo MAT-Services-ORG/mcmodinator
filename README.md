@@ -4,10 +4,37 @@
 </picture>
 <!-- TODO: Showcasing fast usage and experience of the modinator right after the presnetation. This section could be named "demonstration". -->
 
+# Sumarry
 # Description
-The Modinator is a tool created to create Minecraft Mods using [data](https://datapack.wiki/) and [ressource](https://minecraft.wiki/w/Resource_pack) packs, alied with [KubeLoader](https://github.com/WhiseNT/kubeloader) technologies.
+The Modinator is a tool created to create Minecraft Mods using [data](https://datapack.wiki/) and [ressource](https://minecraft.wiki/w/Resource_pack) packs, alied with [KubeLoader](https://github.com/WhiseNT/kubeloader) technologies. (Using KubeJS is supported and depends on KubeLoader)
 It's a CLI tool that uses common mods architectures to create "universal" mods.
 The original project was developed and archived by Tornato, at the name of [DatapackModinator](https://github.com/T0RNATO/datapackmodinator), originally writen in Python. This project is actually written in Rust and are in actual development on some new features, improvements and compatibility avancements.
+
+# Demonstration
+## Downlaoding / Installing
+> [Download page](https://github.com/MAT-Services-ORG/mcmodinator/releases)
+### StandAlone executables
+Standalone executables can be directly ran wigout installation. For an example, you can just open them via a terminal and use them in the command line. For more informations, go to `# Using command line` or .
+If you're notused to Command Lines, we also propose a TUI (see `# Demonstration > Downloading > TUI runnables` and a [GUI (WIP)](https://github.com/MAT-Services-ORG/mcmodinator-gui) for user interfaces. 
+Different executables are aviable:
+- Linux
+  - mcmodinator-cli_x86_64-linux-gnu
+  - mcmodinator-cli_x86_64-linux-musl
+- Windows
+  - mcmodinator-cli_x86_64-windows-gnu.exe
+### TUI runnables
+TUIs are script created to allow fast usage and usage for people not used to CLIs. 
+They can be directly downloaded from the download page and can be ran wigout installation, they just need to be in the same folder than the downloaded StandAlone executable is.
+For TUI usage, just follow the instructions on the screen. You still need to configure your project manually with TUIs. 
+Different scripts are aviable:
+- Linux:
+  - mcmodinator-tui.sh  
+- Windows  
+  - mcmodinator-tui.bat  
+> You need a terminal to show the interface.
+## First steps
+To convert yours data/asset/kjs packs using McModinator, you'll need to create a McModinator project. 
+A McModinator project is 
 
 # Configure
 > For informations about the compatibility mode, check the [DatapackModinator](https://github.com/T0RNATO/datapackmodinator) project.
