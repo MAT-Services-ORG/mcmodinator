@@ -18,7 +18,7 @@ pub fn doc(topic: &str) {
 			format!("{}", "List of topics:".underline().bold())
 		],
 		"PACK": [
-			"Shows informations about the PACK.MCMETA file structure",
+			"Shows information about the PACK.MCMETA file structure",
 			"Doccumentation in development.", 
 			"PACK.MCMETA is a file containing metadatas about the pack system. MCModinator use it as project data file to make the project."
 		]
