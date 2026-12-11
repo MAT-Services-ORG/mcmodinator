@@ -172,6 +172,7 @@ Considered as the current working directory if none is set.
 All the options here define what you will or will not build and the filenames via a String or Boolean values.
 <details>
 <summary>Examples</summary>
+
 ```sh
 modinator -m False -c True
 ```
