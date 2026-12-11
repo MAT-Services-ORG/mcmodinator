@@ -33,7 +33,7 @@ Create a project folder containing your content (data/assets...) folders and a `
     }
 }
 ```  
-> See `# Configuration` for advanced options.
+> See [Configuration](#Configuration) for advanced options.
 <!-- TODO: `[WARN] "" does not exists. Considering "".` appears when no icon. Change this. --> 
 
 ## 3. Build the mod
@@ -49,7 +49,7 @@ Modinator status:
 [DONE] Finished execution !
 ```  
 > This example is for Linux, but you should get something similar on Windows.
-See `# Using Command Line` for more information.
+See [Using Command Line](#Using-Command-Line) for more information.
 
 # Configuration
 > For information about the compatibility mode, check the [DatapackModinator](https://github.com/T0RNATO/datapackmodinator) project.
