@@ -2,9 +2,18 @@
   <source media="(prefers-color-scheme: dark)" srcset="art/header-dark.png">
   <img alt="MCModinator CLI" src="art/header-light.png">
 </picture>
+
 <!-- TODO: Showcasing fast usage and experience of the modinator right after the presnetation. This section could be named "demonstration". -->
 
 # Sumarry
+- Description
+- Demonstration
+  - Downlaoding / Installing
+  - First steps
+  - PACK.MCMETA example
+- Configure
+- Using command line
+<!-- - Compiling --> 
 # Description
 The Modinator is a tool created to create Minecraft Mods using [data](https://datapack.wiki/) and [ressource](https://minecraft.wiki/w/Resource_pack) packs, alied with [KubeLoader](https://github.com/WhiseNT/kubeloader) technologies. (Using KubeJS is supported and depends on KubeLoader)
 It's a CLI tool that uses common mods architectures to create "universal" mods.
@@ -33,9 +42,69 @@ Different scripts are aviable:
   - mcmodinator-tui.bat  
 > You need a terminal to show the interface.
 ## First steps
+### Folder architecture
 To convert yours data/asset/kjs packs using McModinator, you'll need to create a McModinator project. 
-A McModinator project is 
-
+A McModinator project is composed by the contents folders (data/assets/kubejs) and the pack.mcmeta file that contain the metadata needed by the modinator to create the JAR file.
+```
+./
+├ pack.mcmeta
+├ incon.png
+├ data (data contents)
+├ assets (assets contents)
+├ server_scripts (for KubeLoader)
+├ client_scripts (for KubeLoader)
+└ startup_scripts (for KubeLoader)
+```
+> The folder architecture can change depending of the configuration file. Only the pack.mcmeta file is really needed. Do not use the folders you don't need.
+### PACK.MCMETA example
+PACK.MCMETA is the metadata file used by the modinator to get informations about the mod. It is on a JSON format, wigout comments allowed due to the SERDE_JSON library used.
+Here's a minimal example of the file contents:
+```json
+{
+	"pack": {
+		"description": "My custom pack"
+	},
+	"modinator": {
+		"id": "mymod",
+		"display_name": "My Mod",
+		"mod_version": "1.0.0",
+		"authors": ["Myself"],
+		"license": "MIT",
+		"forge_version": "[1,)",
+		"neoforge_version": "[1,)" 
+	},
+	"paths": {
+		"icon": "./icon.png",
+		"assets": "./assets/",
+		"data": "./data/"
+	}
+}
+```
+Here:
+- pack: Represents the official Minecraft pack metadatas. The PACK.MCMETA is made to permet compatibility with vanilla datapacks and ressourcepacks.
+  - description: 
+- modinator: Modinator-specific metadatas.
+  - id: The generated mod ID, useful to manage mods for the modloaders
+  - display_name: The displayed named on the mod menu.
+  - mod_version: The version of the mod.
+  - authors: A list of each authors that participed in the creation of the mod.
+  - license: The mod license. 
+  - forge_version and neoforge_version: Version of Forge/Neoforge needed by the mod to work correctly. For more informations, check the [Maven Versioning wiki page](https://maven.apache.org/enforcer/enforcer-rules/versionRanges.html).
+- paths: Section for paths.
+> For more informations about the PACK.MCMETA file configuration, check `# Configure`.
+### Build mod from CLI
+To build the mod from CLI with default settings, you just have to run the executable:
+```
+user@computer:~$ mat@MatComputer2:~/Projects/mcmodinator$ ./mcmodinator-cli_x86_64-linux-gnu 
+MAT Modinator
+Modinator status:
+  Project path: .
+  Input path: .
+[DBUG] Parsing project archicture...
+[DONE] Mod created at ./mymod-mod.jar
+[DONE] Finished execution !
+```
+And you get the JAR file at `./mymod-mod.jar`.
 # Configure
 > For informations about the compatibility mode, check the [DatapackModinator](https://github.com/T0RNATO/datapackmodinator) project.
 
