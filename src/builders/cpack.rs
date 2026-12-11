@@ -25,11 +25,11 @@ pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> 
 		import_folder(mod_info.paths["kubeloader"].get("startup-js"), &mut zip, "Startup Scripts", "startup_scripts")?; // startup-js
 		// KUBELOADER metadatas. (Check https://github.com/WhiseNT/kubeloader_wiki-en/wiki/Content-Packs )
 
-		let mut dependancies = Vec::new();
+		let mut dependencies = Vec::new();
 		for dependancy in mod_info.dependency.as_object().unwrap_or(
 			json!({}).as_object().unwrap()
 		).keys() {
-			dependancies.push(json!({
+			dependencies.push(json!({
 				"type": mod_info.dependency[dependancy]["forge"]["type"],
 				"id": dependancy,
 				"versionRange": mod_info.dependency[dependancy]["forge"]["versionRange"]
@@ -46,7 +46,7 @@ pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> 
 				"description": mod_info.description,
 				"authors": mod_info.authors,
 				"license": mod_info.license,
-				"dependencies": dependancies
+				"dependencies": dependencies
 			}))?
 			.as_bytes()
 		)?;

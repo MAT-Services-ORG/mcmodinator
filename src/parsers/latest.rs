@@ -21,7 +21,7 @@ pub fn get() -> Result<ModInfo, Box<dyn std::error::Error>> {
 		};
 		println!("{}", format!("[ERROR] {}", msg).red());
 		println!("{}\n{}{}", 
-			"[HELP] For more informations about PACK.MCMETA structure, type:".blue(),
+			"[HELP] For more information about PACK.MCMETA structure, type:".blue(),
 			"       ▐".blue(),
 			"modinator --doc PACK".on_bright_black()
 		);
@@ -41,7 +41,7 @@ pub fn get() -> Result<ModInfo, Box<dyn std::error::Error>> {
 		if settings["modinator"][key].is_null() {
 			println!("{}", format!("[ERROR] Missing keys in modinator: {}", key).red());
 			println!("{}\n{}{}", 
-				"[HELP] For more informations about PACK.MCMETA structure, type:".blue(),
+				"[HELP] For more information about PACK.MCMETA structure, type:".blue(),
 				"       ▐".blue(),
 				"modinator --doc PACK".on_bright_black()
 			);

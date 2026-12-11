@@ -1,5 +1,5 @@
 // This project is an hanced Rust equivalent of https://github.com/T0RNATO/datapackmodinator/ script.
-// Voir les informations sur le fichier externe pour le tas d'amélioration et d'oublis restants.
+// Voir les information sur le fichier externe pour le tas d'amélioration et d'oublis restants.
 use serde_json::json; // There was also Map in here, but considered as unsused.
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -17,7 +17,7 @@ use std::path::PathBuf;
 #[path = "doc.rs"] mod doc;
 
 #[derive(Parser)] #[command(name = "MAT Modinator", version = env!("CARGO_PKG_VERSION"), about = "MAT Modinator\nCreate a mod using DATA, ASSETS and KubeJS standrad folders.", long_about = None)] struct Args {
-	// Start defining the CLI auto parser using CLAP. For more informations: https://crates.io/crates/clap
+	// Start defining the CLI auto parser using CLAP. For more information: https://crates.io/crates/clap
 
 	/// Define project path
 	#[arg(short, long, default_value_t = ".".to_string(), value_name = "FOLDER", help_heading = "Project Options")]
@@ -35,7 +35,7 @@ use std::path::PathBuf;
 	#[arg(short, long, default_value_t = "False".to_string(), hide_default_value = true, value_name = "BOOL or FILENAME", help_heading = "Build Options")]
 	cpack_build: String,
 
-	/// Uses legacy parsing system (Check https://github.com/T0RNATO/datapackmodinator/ for informations)
+	/// Uses legacy parsing system (Check https://github.com/T0RNATO/datapackmodinator/ for information)
 	#[arg(short, long)]
 	legacy_parser: bool,
 
@@ -148,7 +148,7 @@ pub fn import_folder(
 				{
 					println!("{}", format!("[WARN] {output_name} not found at provided path.").yellow());
 					println!("{}\n{}{}", 
-						"[HELP] For more informations about CLI usage, type:".blue(),
+						"[HELP] For more information about CLI usage, type:".blue(),
 						"       ▐".blue(),
 						"modinator --help".on_bright_black()
 					);
