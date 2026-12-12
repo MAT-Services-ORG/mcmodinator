@@ -5,7 +5,6 @@
 </picture>
 </h1>
 
-<!-- TODO: Showcasing fast usage and experience of the modinator right after the presnetation. This section could be named "demonstration". -->
 # Description
 
 The Modinator is a tool designed to create Minecraft Mods using [data](https://datapack.wiki/) and [ressource](https://minecraft.wiki/w/Resource_pack) packs, combined with [KubeLoader](https://github.com/WhiseNT/kubeloader) technologies. (Using KubeJS depends on KubeLoader)

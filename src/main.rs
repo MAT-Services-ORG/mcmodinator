@@ -178,7 +178,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	let mut mod_info = if args.legacy_parser {plegacy::get()} else {platest::get()}?;
 
-	if !mod_info.icon.is_file() {
+	if !mod_info.icon.is_file() && !(mod_info.icon==PathBuf::new()) {
 		if mod_info.icon.exists() {
 			println!("{}", format!("[WARN] \"{}\" is not a file. Considering \"\".", mod_info.icon.to_str().unwrap()).yellow())
 		} else {
