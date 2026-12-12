@@ -147,11 +147,7 @@ pub fn import_folder(
 					.is_some_and(|e| e.kind() == io::ErrorKind::NotFound)
 				{
 					println!("{}", format!("[WARN] {output_name} not found at provided path.").yellow());
-					println!("{}\n{}{}", 
-						"[HELP] For more information about CLI usage, type:".blue(),
-						"       ▐".blue(),
-						"modinator --help".on_bright_black()
-					);
+					doc::trydoc("CLI");
 					return Ok(());
 				} else {
 					println!("{}", format!("[ERROR] {error}").red());

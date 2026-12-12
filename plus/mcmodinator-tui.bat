@@ -14,7 +14,7 @@ echo Build CPack            -^> c
 echo Build mod (LEGACY)     -^> ml
 echo Build CPack (LEGACY)   -^> cl
 echo Print version          -^> v
-echo Print doccumentation   -^> d
+echo Print documentation    -^> d
 echo Cancel                 -^> x
 set "INPUT="
 set /p "INPUT=Choose an option => "

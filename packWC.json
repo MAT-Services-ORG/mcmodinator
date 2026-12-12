@@ -1,7 +1,7 @@
 { // WARNING: The comments will be considered as errors by serde_json. Do not use them in the final pack.mcmeta.
 	"pack": {
 		"description": "My custom pack",
-		"pack_format": 121, // TODO: Used to define modId="minecraft" dependancy. So... Optional.
+		"pack_format": 121,
 		"supported_formats": {
 			"min_inclusive": 4,
 			"max_inclusive": 121
@@ -33,7 +33,7 @@
 	"dependencies": { 
 		"examplemod": { // The identifier of the mod added as a dependency. Forge equivalent: Key modId.
 			"forge": { // https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/ for more information.
-				"type": "required", // "required", "optional", "incompatible", "discouraged" // TODO: Check if those syntax are valid.
+				"type": "required", // "required", "optional", "incompatible", "discouraged"
 				"versionRange": "", // Optional The acceptable version range of the language loader, expressed as a Maven Version Range. An empty string matches any version. ("" if none)
 				"ordering": "NONE", // Optional Defines if the mod must load before ("BEFORE") or after ("AFTER") this dependency. If the ordering does not matter, return "NONE"
 				"side": "BOTH" // "BOTH", "CLIENT", "SERVER"

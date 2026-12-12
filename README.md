@@ -42,7 +42,6 @@ Create a project folder containing your content (data/assets...) folders and a `
 ```  
 
 > See [Configuration](#configuration) for advanced options.
-<!-- TODO: `[WARN] "" does not exists. Considering "".` appears when no icon. Change this. -->  
 
 ## 3. Build the mod
 
@@ -66,10 +65,9 @@ See [Using Command Line](#using-command-line) for more information.
 
 > For information about the compatibility mode, check the [DatapackModinator](https://github.com/T0RNATO/datapackmodinator) project.
 
-On the new version, configuring the mod is made directly via the pack.mcmeta file:
+On the new version, configuring the mod is made directly via the pack.mcmeta JSON file:
 > [!IMPORTANT]
-> Comments aren't supported, remove them before running the modinator. <br>
-> Check [pack.mcmeta](https://github.com/MAT-Services-ORG/mcmodinator/blob/main/pack.mcmeta) for the non-commented template.
+Comments aren't supported by the JSON parser, remove them before running the modinator. <br>Check [pack.mcmeta](https://github.com/MAT-Services-ORG/mcmodinator/blob/main/pack.mcmeta) for the non-commented template.
 <details>
 <summary>PACK.MCMETA (with comments)</summary>
 
@@ -165,10 +163,10 @@ Build Options:
 
 The Legacy Parser ensures compatibility with projects created using [DatapackModinator](https://github.com/T0RNATO/datapackmodinator) wigout needing to change anything. It is possible than it does not include all the functionnalities and latest improvements. Considere updating to the new parsing system when possible.
 
-### Doccumentation `--doc`
+### Documentation `--doc`
 
 Shows the information needed in the terminal. Can be helpful for offline mode.
-<br>To access a specific topic in the doccumentation, type `modinator -d <TOPIC>`.
+<br>To access a specific topic in the documentation, type `modinator -d <TOPIC>`.
 <br>The list of topics is aviable by writing `modinator -d LIST`.
 
 ### Help `--help`
