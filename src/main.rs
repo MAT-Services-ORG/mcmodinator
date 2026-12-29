@@ -16,6 +16,28 @@ use std::path::PathBuf;
 #[path = "builders/cpack.rs"] mod bcpack;
 #[path = "doc.rs"] mod doc;
 
+// TEST ZONE !
+
+pub struct ModinatorResult<T> {
+    pub data: Option<T>,
+    pub messages: Vec<ModinatorMessage>,
+}
+
+pub struct ModinatorMessage {
+    pub severity: ModinatorSeverity,
+    pub message: String,
+}
+
+pub enum ModinatorSeverity {
+    Info = 0,
+    Warn = 1,
+    Caution = 2,
+    Error = 3,
+    Fatal = 4,
+}
+
+// END TEST ZONE !
+
 #[derive(Parser)] #[command(name = "MAT Modinator", version = env!("CARGO_PKG_VERSION"), about = "MAT Modinator\nCreate a mod using DATA, ASSETS and KubeJS standrad folders.", long_about = None)] struct Args {
 	// Start defining the CLI auto parser using CLAP. For more information: https://crates.io/crates/clap
 

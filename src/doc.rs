@@ -115,7 +115,7 @@ Here:
 
 pub fn trydoc(topic: &str) {
 	print!("{}", "[HELP] For more information".blue());
-	if topic.to_ascii_uppercase()=="CLI" {
+	if topic.eq_ignore_ascii_case("CLI") {
 		println!("{}{}", " about CLI usage, type:\n ▐".blue(), "modinator --help".on_bright_black())
 	} else {
 		println!("{}", ", type:".blue());
