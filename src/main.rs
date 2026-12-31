@@ -16,27 +16,35 @@ use std::path::PathBuf;
 #[path = "builders/cpack.rs"] mod bcpack;
 #[path = "doc.rs"] mod doc;
 
-// TEST ZONE !
-
+/// Result type used by MCModinator Core to propagate certain types of minor errors.<br>
+/// `ModinatorResult<t>` have two fields:
+/// - data: Option\<t\>	(Used to share the output)
+/// - messages: Vec\<ModinatorMessage\>	(List of all errors messages with the [ModinatorMessage] type)
 pub struct ModinatorResult<T> {
     pub data: Option<T>,
-    pub messages: Vec<ModinatorMessage>,
+    pub messages: Vec<ModinatorMessage>
 }
 
+/// Error type used by MCModinator Core to manage errors of specific severity.<br>
+/// `ModinatorMessage` have two fields:
+/// - severity: ModinatorSerivity	(Severity of the error, see [ModinatorSeverity] enum for more informations)
+/// - kind: String	(Error type)
+/// - message: String	(Error message)
 pub struct ModinatorMessage {
     pub severity: ModinatorSeverity,
-    pub message: String,
+	pub kind: String,
+    pub message: String
 }
 
+/// Enum used by [ModinatorMessage] to dispaly the importance of the error.
 pub enum ModinatorSeverity {
     Info = 0,
     Warn = 1,
     Caution = 2,
     Error = 3,
-    Fatal = 4,
+    Fatal = 4
 }
 
-// END TEST ZONE !
 
 #[derive(Parser)] #[command(name = "MAT Modinator", version = env!("CARGO_PKG_VERSION"), about = "MAT Modinator\nCreate a mod using DATA, ASSETS and KubeJS standrad folders.", long_about = None)] struct Args {
 	// Start defining the CLI auto parser using CLAP. For more information: https://crates.io/crates/clap
@@ -194,7 +202,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("MAT Modinator\nModinator status:\n  Project path: {}\n  Input path: {}", args.project_path, args.output_path);
 	std::env::set_current_dir(args.project_path)?;
 
-	let mut mod_info = if args.legacy_parser {plegacy::get()} else {platest::get()}?;
+	//let mmmdata: ModinatorResult<ModInfo> = ModinatorResult { data: Some(if args.legacy_parser {plegacy::get()} else {platest::get()}?), messages: vec![] }; // TODO: 
+	let mmmdata = platest::get().map_err(|err| {
+		println!("{} {err}", "[ERROR]".red());
+		// TODO: Check for error type and trow `trydoc` if necessary.
+		err
+	})?;
+
+	for msg in mmmdata.messages {
+		println!(
+			"{} {}",
+			match msg.severity {
+				ModinatorSeverity::Info =>		"[INFO]".white(),
+				ModinatorSeverity::Warn =>		"[WARN]".yellow(),
+				ModinatorSeverity::Caution =>	"[CAUT]".bright_red(),
+				ModinatorSeverity::Error =>		"[ERR!]".red(),
+				ModinatorSeverity::Fatal =>		"[FATL]".black().on_red()
+			},
+			msg.message
+		);
+
+	};
+	let mut mod_info = mmmdata.data.unwrap();
 
 	if !mod_info.icon.is_file() && !(mod_info.icon==PathBuf::new()) {
 		if mod_info.icon.exists() {

@@ -114,11 +114,11 @@ Here:
 }
 
 pub fn trydoc(topic: &str) {
-	print!("{}", "[HELP] For more information".blue());
+	print!("{} For more information", "[HELP]".blue());
 	if topic.eq_ignore_ascii_case("CLI") {
-		println!("{}{}", " about CLI usage, type:\n ▐".blue(), "modinator --help".on_bright_black())
+		println!(" about CLI usage, type:\n {}{}", "▐".blue(), "modinator --help".on_bright_black())
 	} else {
 		println!("{}", ", type:".blue());
-		println!("{}{}{}", " ▐".blue(), "modinator --doc ".on_bright_black(), topic.to_ascii_uppercase().on_bright_black());
+		println!(" {}{}{}", "▐".blue(), "modinator --doc ".on_bright_black(), topic.to_ascii_uppercase().on_bright_black());
 	};
 }
