@@ -1,6 +1,7 @@
 // This project is an hanced Rust equivalent of https://github.com/T0RNATO/datapackmodinator/ script.
 // Voir les information sur le fichier externe pour le tas d'amélioration et d'oublis restants.
-use serde_json::json; // There was also Map in here, but considered as unsused.
+use serde_json::json; 
+// There was also Map in here, but considered as unsused.
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
@@ -18,8 +19,8 @@ use std::path::PathBuf;
 
 /// Result type used by MCModinator Core to propagate certain types of minor errors.<br>
 /// `ModinatorResult<t>` have two fields:
-/// - data: Option\<t\>	(Used to share the output)
-/// - messages: Vec\<ModinatorMessage\>	(List of all errors messages with the [ModinatorMessage] type)
+/// - data: Option\<t\> (Used to share the output)
+/// - messages: Vec\<ModinatorMessage\> (List of all errors messages with the [ModinatorMessage] type)
 pub struct ModinatorResult<T> {
     pub data: Option<T>,
     pub messages: Vec<ModinatorMessage>
@@ -27,17 +28,24 @@ pub struct ModinatorResult<T> {
 
 /// Error type used by MCModinator Core to manage errors of specific severity.<br>
 /// `ModinatorMessage` have two fields:
-/// - severity: ModinatorSerivity	(Severity of the error, see [ModinatorSeverity] enum for more informations)
-/// - kind: String	(Error type)
-/// - message: String	(Error message)
-pub struct ModinatorMessage {
+/// - severity: ModinatorSerivity (Severity of the error, see [ModinatorSeverity] enum for more informations)
+/// - kind: String (Error type)
+/// - message: String (Error message)
+#[derive(Debug)] pub struct ModinatorMessage {
     pub severity: ModinatorSeverity,
 	pub kind: String,
     pub message: String
 }
+impl std::fmt::Display for ModinatorMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.kind, self.message)
+    }
+}
+impl std::error::Error for ModinatorMessage {}
 
 /// Enum used by [ModinatorMessage] to dispaly the importance of the error.
-pub enum ModinatorSeverity {
+#[derive(Debug)] pub enum ModinatorSeverity {
+	Done = -1,
     Info = 0,
     Warn = 1,
     Caution = 2,
@@ -96,7 +104,6 @@ fn add_folder_to_zip(
 	let mut count = 0;
 
 	for entry in fs::read_dir(folder_path).map_err(|error| {
-		println!("{}", format!("[ERROR] {}", error).red());
 		io::Error::new(error.kind(), error.to_string())
 	})? {
 		let path = entry?.path();
@@ -160,7 +167,8 @@ pub fn import_folder(
 	given_path: Option<&serde_json::value::Value>,
 	zip: &mut ZipWriter<File>,
 	output_name: &str,
-	output_type: &str
+	output_type: &str,
+	messages: &mut Vec<ModinatorMessage>
 ) -> Result<(), Box<dyn std::error::Error>> {
 	if let Some(path) = given_path.and_then(|x| x.as_str()) && !path.is_empty() {
 		match add_folder_to_zip(
@@ -169,15 +177,14 @@ pub fn import_folder(
 			output_type,
 		) {
 			Ok(count) => {
-				println!("{}", format!("[INFO] Added {count} {output_name}").blue());
+				messages.push(ModinatorMessage { severity: ModinatorSeverity::Info, kind: String::new(), message: format!("added {count} {output_name}")});
 			}
 			Err(error) => {
 				if error
 					.downcast_ref::<io::Error>()
 					.is_some_and(|e| e.kind() == io::ErrorKind::NotFound)
 				{
-					println!("{}", format!("[WARN] {output_name} not found at provided path.").yellow());
-					doc::trydoc("CLI");
+					messages.push(ModinatorMessage {severity: ModinatorSeverity::Warn, kind: "WarnNotFound".to_string(), message: format!("{output_name} not found at provided path")});
 					return Ok(());
 				} else {
 					println!("{}", format!("[ERROR] {error}").red());
@@ -189,6 +196,23 @@ pub fn import_folder(
 	Ok(())
 }
 
+
+fn printmsg(msg: ModinatorMessage) {
+	println!(
+		"{} {}",
+		match msg.severity {
+			ModinatorSeverity::Done => 		"[DONE]".green(),
+			ModinatorSeverity::Info =>		"[INFO]".white(),
+			ModinatorSeverity::Warn =>		"[WARN]".yellow(),
+			ModinatorSeverity::Caution =>	"[CAUT]".bright_red(),
+			ModinatorSeverity::Error =>		"[ERR!]".red(),
+			ModinatorSeverity::Fatal =>		"[FATL]".black().on_red()
+		},
+		msg.message
+	);
+	if msg.kind == "WarnNotFound" {doc::trydoc("CLI")};
+	if msg.kind == "UnconventionnalModfileForge" {println!("{}  for more information, go to: https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/", "[HELP]".blue())}
+}
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// Parsing arguments
 	let args: Args = Args::parse();
@@ -203,38 +227,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	std::env::set_current_dir(args.project_path)?;
 
 	//let mmmdata: ModinatorResult<ModInfo> = ModinatorResult { data: Some(if args.legacy_parser {plegacy::get()} else {platest::get()}?), messages: vec![] }; // TODO: 
-	let mmmdata = platest::get().map_err(|err| {
-		println!("{} {err}", "[ERROR]".red());
+	let mmmdata = if args.legacy_parser {plegacy::get()} else {platest::get()}.map_err(|err| {
+		println!("{} {err}", "[ERR!]".red());
 		// TODO: Check for error type and trow `trydoc` if necessary.
+		if err.kind == "InvalidPackMcmeta" {doc::trydoc("PACK")}
 		err
 	})?;
 
-	for msg in mmmdata.messages {
-		println!(
-			"{} {}",
-			match msg.severity {
-				ModinatorSeverity::Info =>		"[INFO]".white(),
-				ModinatorSeverity::Warn =>		"[WARN]".yellow(),
-				ModinatorSeverity::Caution =>	"[CAUT]".bright_red(),
-				ModinatorSeverity::Error =>		"[ERR!]".red(),
-				ModinatorSeverity::Fatal =>		"[FATL]".black().on_red()
-			},
-			msg.message
-		);
-
-	};
+	for msg in mmmdata.messages {printmsg(msg);}
 	let mut mod_info = mmmdata.data.unwrap();
 
 	if !mod_info.icon.is_file() && !(mod_info.icon==PathBuf::new()) {
 		if mod_info.icon.exists() {
-			println!("{}", format!("[WARN] \"{}\" is not a file. Considering \"\".", mod_info.icon.to_str().unwrap()).yellow())
+			println!("{} \"{}\" is not a file. Considering \"\".", "[WARN]".yellow(), mod_info.icon.to_str().unwrap())
 		} else {
-			println!("{}", format!("[WARN] \"{}\" does not exists. Considering \"\".", mod_info.icon.to_str().unwrap()).yellow())
+			println!("{} \"{}\" does not exists. Considering \"\".", "[WARN]".yellow(), mod_info.icon.to_str().unwrap())
 		}
 	}
 
-	if !matches!(args.mod_build.to_lowercase().as_str(), "false" | "f" | "no" | "n" | "none") {bmod::build(&mut mod_info, args.mod_build.to_lowercase().as_str(), &args.output_path)?}
-	if !matches!(args.cpack_build.to_lowercase().as_str(), "false" | "f" | "no" | "n" | "none") {bcpack::build(&mut mod_info, args.cpack_build.to_lowercase().as_str(), &args.output_path)?}
-	println!("{}", "[DONE] Finished execution !".green());
+	if !matches!(args.mod_build.to_lowercase().as_str(), "false" | "f" | "no" | "n" | "none") {
+		match bmod::build(&mut mod_info, args.mod_build.to_lowercase().as_str(), &args.output_path) {
+			Ok(result) => for msg in result {printmsg(msg)},
+			Err(err) => println!("{} {err}", "[ERR!]".red())
+		}
+	}
+	if !matches!(args.cpack_build.to_lowercase().as_str(), "false" | "f" | "no" | "n" | "none") {
+		match bcpack::build(&mut mod_info, args.cpack_build.to_lowercase().as_str(), &args.output_path) {
+			Ok(result) => for msg in result {printmsg(msg)}
+			Err(err) => println!("{} {err}", "[ERR!]".red())
+		}
+	}
+	println!("{} Finished execution !", "[DONE]".green());
 	Ok(())
 }

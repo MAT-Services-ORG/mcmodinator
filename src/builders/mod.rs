@@ -1,14 +1,16 @@
 use crate::*;
 
-pub fn build(mod_info: &mut ModInfo, mod_build: &str, output_path: &String) -> Result<(), Box<dyn std::error::Error>> {
-	println!("[INFO] Building mod file...");
+pub fn build(mod_info: &mut ModInfo, mod_build: &str, output_path: &String) -> Result<Vec<ModinatorMessage>, Box<dyn std::error::Error>> {
+	let mut messages: Vec<ModinatorMessage> = vec![];
+
+	messages.push(ModinatorMessage {severity: ModinatorSeverity::Info, kind: String::new(), message: "building mod file".to_string()});
+
 	let modfilename = match mod_build {
 		"true" | "t" | "yes" | "y" => format!("{output_path}/{}-mod.jar", mod_info.id),
 		_ => format!("{output_path}/{mod_build}")
 	};
 	let mut zip = ZipWriter::new(
 		File::create(&modfilename).map_err(|error| {
-			println!("{}", format!("[ERROR] {}", error).red());
 			io::Error::new(error.kind(), error)
 		})?
 	);
@@ -22,29 +24,26 @@ pub fn build(mod_info: &mut ModInfo, mod_build: &str, output_path: &String) -> R
 					SimpleFileOptions::default(),
 				)?;
 				zip.write_all(&data)?;
-				println!("{}", "[INFO] Added icon".blue());
+				messages.push(ModinatorMessage { severity: ModinatorSeverity::Info, kind: String::new(), message: "added icon".to_string()});
 			}
 			Err(error) => {
 				if error.kind() == io::ErrorKind::NotFound {
-				
-					println!(
-						"{}", "[WARN] Icon not found at provided path.".yellow(),
-					);
+					messages.push(ModinatorMessage { severity: ModinatorSeverity::Warn, kind: "PathNotFound".to_string(), message: "icon not found at provided path".to_string()})
 				} else {
-					println!("{}", format!("[ERROR] {}", error).red());
+					messages.push(ModinatorMessage { severity: ModinatorSeverity::Error, kind: error.kind().to_string(), message: error.to_string() })
 				}
 			}
 		}
 	}
 
 
-	import_folder(mod_info.paths.get("data"), &mut zip, "Datapack Files", "data")?; // Data
-	import_folder(mod_info.paths.get("assets"), &mut zip, "Resourcepack Files", "assets")?; // Assets
+	import_folder(mod_info.paths.get("data"), &mut zip, "Datapack Files", "data", &mut messages)?; // Data
+	import_folder(mod_info.paths.get("assets"), &mut zip, "Resourcepack Files", "assets", &mut messages)?; // Assets
 
 	if !mod_info.paths["kubeloader"].is_null() { 
-		import_folder(mod_info.paths["kubeloader"].get("server-js"), &mut zip, "Server Scripts", "contentpacks/server_scripts")?; // server-js
-		import_folder(mod_info.paths["kubeloader"].get("client-js"), &mut zip, "Client Scripts", "contentpacks/client_scripts")?; // client-js
-		import_folder(mod_info.paths["kubeloader"].get("startup-js"), &mut zip, "Startup Scripts", "contentpacks/startup_scripts")?; // startup-js
+		import_folder(mod_info.paths["kubeloader"].get("server-js"), &mut zip, "Server Scripts", "contentpacks/server_scripts", &mut messages)?; // server-js
+		import_folder(mod_info.paths["kubeloader"].get("client-js"), &mut zip, "Client Scripts", "contentpacks/client_scripts", &mut messages)?; // client-js
+		import_folder(mod_info.paths["kubeloader"].get("startup-js"), &mut zip, "Startup Scripts", "contentpacks/startup_scripts", &mut messages)?; // startup-js
 		// KUBELOADER metadatas. (Check https://github.com/WhiseNT/kubeloader_wiki-en/wiki/Content-Packs )
 
 		zip.start_file("contentpacks/contentpacks.json", SimpleFileOptions::default())?;
@@ -67,8 +66,7 @@ pub fn build(mod_info: &mut ModInfo, mod_build: &str, output_path: &String) -> R
 		json!({}).as_object().unwrap()
 	).keys() {
 		if !matches!(mod_info.dependency[dependancy]["forge"]["type"].as_str().unwrap_or(""), "required" | "optional" | "incompatible" | "discouraged" | "") {
-			println!("{}", format!("[CAUT] {} is not a conventionnal and can became problematic while mod execution !", mod_info.dependency[dependancy]["forge"]["type"].to_string().as_str()).bright_red());
-			println!("{}", "[HELP] For more information, go to: https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/".blue());
+			messages.push(ModinatorMessage { severity: ModinatorSeverity::Caution, kind: "UnconventionnalModfileForge".to_string(), message: format!("{} is not a conventionnal and can became problematic while mod execution", mod_info.dependency[dependancy]["forge"]["type"])});
 		};
 		if !mod_info.dependency[dependancy]["forge"].is_null() {
 			forge_dep.push_str(
@@ -76,10 +74,9 @@ pub fn build(mod_info: &mut ModInfo, mod_build: &str, output_path: &String) -> R
 					"[[dependencies.{}]]\nmodId=\"{}\"\n{}\n", 
 					mod_info.id, 
 					dependancy,
-					json_to_toml(mod_info.dependency[dependancy]["forge"].clone()).map_err(|_| {
-						println!("{}", "[ERROR] Forge dependency is not a valid JSON object.".red());
+					json_to_toml(mod_info.dependency[dependancy]["forge"].clone()).map_err(|_| 
 						std::io::Error::new(std::io::ErrorKind::InvalidData, "Forge dependency is not a valid JSON object.")
-					})?
+				)?
 				).as_str()
 			)
 		}
@@ -150,7 +147,6 @@ license="{license}"
 	let mut fab_dep = json!({});
 	if !mod_info.dependency.is_null() {
 		for value in mod_info.dependency.as_object().ok_or_else(|| {
-			println!("{}", "[ERROR] PACK.MCMETA: \"dependencies\" must be a JSON object".red());
 			io::Error::new(io::ErrorKind::InvalidData, "\"dependencies\" must be a JSON object")
 		})?.keys() {
 			if !mod_info.dependency[value]["fabric"].is_null() {
@@ -192,13 +188,10 @@ license="{license}"
 	// Finish ZIP
 	match zip.finish() {
 		Ok(_) => {
-			println!("{}", format!("[DONE] Mod created at {modfilename}").green());
+			messages.push(ModinatorMessage { severity: ModinatorSeverity::Done, kind: String::new(), message: format!("mod created at {modfilename}") });
 			Ok(())
 		},
-		Err(error) => {
-			println!("{}", format!("[ERROR] {error}").red());
-			Err(error)
-		}
+		Err(error) => Err(error)
 	}?;
-	Ok(())
+	Ok(messages)
 }

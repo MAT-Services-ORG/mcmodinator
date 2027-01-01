@@ -1,28 +1,27 @@
 use crate::*;
 
-pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> Result<(), Box<dyn std::error::Error>> {
-	println!("{}", "[OUCH] Sorry, KUBELOADER ContentPacks support isn't aviable yet. Check in newer versions: https://github.com/MAT-Services-ORG/mcmodinator/releases".bright_red());
-
-	println!("[INFO] Building KL ContentPack..."); // Create ZIP/JAR
+pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> Result<Vec<ModinatorMessage>, Box<dyn std::error::Error>> {
+	let mut messages: Vec<ModinatorMessage> = vec![];
+	
+	messages.push(ModinatorMessage { severity: ModinatorSeverity::Info, kind: String::new(), message: "building KL ContentPack".to_string() });
 	let packfilename = match pack_build {
 		"true" | "t" | "yes" | "y" => format!("{output_path}/{}-cpack.zip", mod_info.id),
 		_ => format!("{output_path}/{pack_build}")
 	};
 	let mut zip = ZipWriter::new(
 		File::create(&packfilename).map_err(|error| {
-			println!("{}", format!("[ERROR] {}", error).red());
 			io::Error::new(error.kind(), error)
 		})?
 	);
 
 	
-	import_folder(mod_info.paths.get("data"), &mut zip, "Datapack Files", "data")?; // Data
-	import_folder(mod_info.paths.get("assets"), &mut zip, "Resourcepack Files", "assets")?; // Assets
+	import_folder(mod_info.paths.get("data"), &mut zip, "Datapack Files", "data", &mut messages)?; // Data
+	import_folder(mod_info.paths.get("assets"), &mut zip, "Resourcepack Files", "assets", &mut messages)?; // Assets
 
 	if !mod_info.paths["kubeloader"].is_null() { 
-		import_folder(mod_info.paths["kubeloader"].get("server-js"), &mut zip, "Server Scripts", "server_scripts")?; // server-js
-		import_folder(mod_info.paths["kubeloader"].get("client-js"), &mut zip, "Client Scripts", "client_scripts")?; // client-js
-		import_folder(mod_info.paths["kubeloader"].get("startup-js"), &mut zip, "Startup Scripts", "startup_scripts")?; // startup-js
+		import_folder(mod_info.paths["kubeloader"].get("server-js"), &mut zip, "Server Scripts", "server_scripts", &mut messages)?; // server-js
+		import_folder(mod_info.paths["kubeloader"].get("client-js"), &mut zip, "Client Scripts", "client_scripts", &mut messages)?; // client-js
+		import_folder(mod_info.paths["kubeloader"].get("startup-js"), &mut zip, "Startup Scripts", "startup_scripts", &mut messages)?; // startup-js
 		// KUBELOADER metadatas. (Check https://github.com/WhiseNT/kubeloader_wiki-en/wiki/Content-Packs )
 
 		let mut dependencies = Vec::new();
@@ -55,14 +54,11 @@ pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> 
 
 	match zip.finish() {
 		Ok(_) => {
-			println!("{}", format!("[DONE] Mod created at {packfilename}").green());
+			messages.push(ModinatorMessage { severity: ModinatorSeverity::Done, kind: String::new(), message: format!("cpack created at {packfilename}") });
 			Ok(())
 		},
-		Err(error) => {
-			println!("{}", format!("[ERROR] {error}").red());
-			Err(error)
-		}
+		Err(error) => Err(error)
 	}?;
 
-	Ok(())
+	Ok(messages)
 }
