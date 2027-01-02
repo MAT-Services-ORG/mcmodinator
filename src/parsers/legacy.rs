@@ -1,4 +1,4 @@
-use crate::*;
+use super::*;
 
 pub fn get() -> Result<ModinatorResult<ModInfo>, ModinatorMessage>{
 	let messages: Vec<ModinatorMessage> = vec![];

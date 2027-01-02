@@ -1,4 +1,4 @@
-use crate::*;
+use super::*;
 
 pub fn build(mod_info: &mut ModInfo, pack_build: &str, output_path: &String) -> Result<Vec<ModinatorMessage>, Box<dyn std::error::Error>> {
 	let mut messages: Vec<ModinatorMessage> = vec![];

@@ -1,4 +1,4 @@
-use crate::{ModinatorSeverity::Warn, *};
+use super::{ModinatorSeverity::Warn, *};
 
 pub fn get() -> Result<ModinatorResult<ModInfo>, ModinatorMessage> {
 	let mut messages: Vec<ModinatorMessage> = vec![];
